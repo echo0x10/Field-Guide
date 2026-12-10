@@ -280,6 +280,9 @@ public class ClientTextManager {
 
         Object coreEntry = EntryResolver.resolveCoreEntry(entry);
 
+        if (entry instanceof GuideEntry ge && ge.isVirtual() && ge.virtualData() != null && "structure".equals(ge.virtualData().virtualType()))
+            return Component.literal(structureName(id.getPath()));
+
         if (entry instanceof GuideEntry ge && ge.isStructure() && id != null && id.getPath().endsWith("_tree")) {
             if (coreEntry instanceof Block block) {
                 String saplingName = block.getName().getString();
@@ -296,6 +299,20 @@ public class ClientTextManager {
         *///?}
 
         return Component.translatable("fieldguide.unknown");
+    }
+
+    private static String structureName(String path) {
+        var name = new StringBuilder();
+
+        for (var word : path.split("_")) {
+            if (word.isEmpty())
+                continue;
+            if (!name.isEmpty())
+                name.append(" ");
+            name.append(word.substring(0, 1).toUpperCase() + word.substring(1));
+        }
+
+        return name.toString();
     }
 
     public Component getDefaultNameComponent(Object entry) {

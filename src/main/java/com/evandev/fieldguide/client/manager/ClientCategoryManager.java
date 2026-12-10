@@ -8,6 +8,7 @@ import com.evandev.fieldguide.client.search.SearchManager;
 import com.evandev.fieldguide.entry.EntryResolutionHelper;
 import com.evandev.fieldguide.entry.EntryResolver;
 import com.evandev.fieldguide.util.EntityNbt;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
@@ -147,10 +148,10 @@ public class ClientCategoryManager {
         }
     }
 
-    public void resolveAllEntries() {
+    public void resolveAllEntries(RegistryAccess registryAccess) {
         resolvedCategoryEntries.clear();
         syncedCategories.values().forEach(category -> {
-            List<Object> entries = EntryResolutionHelper.resolveCategoryEntries(category, syncedEntries, Collections.emptyList(), this.redirects);
+            List<Object> entries = EntryResolutionHelper.resolveCategoryEntries(category, syncedEntries, Collections.emptyList(), this.redirects, registryAccess);
             List<Object> groupedEntries = SearchManager.groupByQueries(entries, category.getGroupByQueries(), category.getId());
 
             resolvedCategoryEntries.put(category.getId(), groupedEntries);

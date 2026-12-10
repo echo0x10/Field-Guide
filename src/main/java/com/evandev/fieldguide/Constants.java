@@ -43,6 +43,7 @@ public class Constants {
 
     // Icons
     public static final ResourceLocation DEFAULT_ICON = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/gui/icons/book.png");
+    public static final ResourceLocation STRUCTURE_ICON = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/gui/icons/structure.png");
     public static final ResourceLocation TOAST_ICON = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/gui/book_icon.png");
     public static final ResourceLocation QUILL_ICON = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/gui/icons/quill.png");
     public static final ResourceLocation ATTRIBUTES_SEPARATOR = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/gui/attributes_separator.png");

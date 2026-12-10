@@ -10,6 +10,7 @@
   "gui.fieldguide.add_photograph": "Add Photograph",
   "gui.fieldguide.select_photograph": "Select a Photograph",
   "gui.fieldguide.variants": "Variants",
+  "gui.fieldguide.list_layout": "List",
 
   "gui.fieldguide.searching_name": "Searching Name",
   "gui.fieldguide.searching_drops": "Searching Drops",
@@ -318,6 +319,7 @@
   "commands.fieldguide.reload.started": "Reloading Field Guide data...",
   "commands.fieldguide.reload.success": "Field Guide reloaded and synced to online players.",
 
+  "category.fieldguide.fieldguide.structures": "Structures",
   "category.fieldguide.fieldguide.monsters": "Monsters",
   "category.fieldguide.fieldguide.animals": "Animals",
   "category.fieldguide.fieldguide.plants": "Plants",

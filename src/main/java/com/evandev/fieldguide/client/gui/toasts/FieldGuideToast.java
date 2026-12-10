@@ -95,7 +95,7 @@ public class FieldGuideToast implements Toast {
         Object coreEntry = EntryResolver.resolveCoreEntry(this.entry);
 
         boolean isCobblemon = FieldGuideCobblemonCompat.isCobblemonEntry(this.entry);
-        boolean isTutorial = this.entry instanceof GuideEntry ge && ge.isVirtual() && ge.virtualData() != null && "tutorial".equals(ge.virtualData().virtualType());
+        boolean isTutorial = this.entry instanceof GuideEntry ge && ge.isVirtual() && ge.virtualData() != null && List.of("tutorial", "structure").contains(ge.virtualData().virtualType());
 
         if (!entityInitialized) {
             if (this.entry instanceof GuideEntry ge && ge.hasVisualVariants()) {

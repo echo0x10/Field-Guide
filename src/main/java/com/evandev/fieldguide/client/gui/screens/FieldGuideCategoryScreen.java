@@ -33,6 +33,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Checkbox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -61,6 +62,8 @@ public class FieldGuideCategoryScreen extends BookScreen {
     private static final int GRID_COLS = 3;
     private static final int CELL_SIZE = 40;
     private static final int GAP = 1;
+    private static final int LIST_ITEM_WIDTH = 122;
+    private static final int LIST_ITEM_HEIGHT = 13;
 
     private static final int SEARCH_WIDTH = 140;
     private static final int SEARCH_HEIGHT = 20;
@@ -81,6 +84,8 @@ public class FieldGuideCategoryScreen extends BookScreen {
     private PageTurnButton nextPageButton;
     private PageTurnButton backButton;
     private FieldGuideSearchBox searchBox;
+    private boolean listLayout = false;
+    private Checkbox listLayoutCheckbox;
 
     public FieldGuideCategoryScreen() {
         super(Component.translatable("title.fieldguide.field_guide"));
@@ -94,6 +99,19 @@ public class FieldGuideCategoryScreen extends BookScreen {
     public FieldGuideCategoryScreen(Category initialCategory, int initialPage) {
         this(initialCategory);
         this.currentPage = initialPage;
+    }
+
+    @Override
+    public void setSelectedCategory(Category category) {
+        super.setSelectedCategory(category);
+
+        if (category == null)
+            listLayout = ClientConfig.get().uncategorizedWithListLayout;
+        else
+            listLayout = ClientConfig.get().categoriesWithListLayout.contains(category.getId().toString());
+
+        if (listLayoutCheckbox != null && listLayoutCheckbox.selected() != listLayout)
+            listLayoutCheckbox.onPress();
     }
 
     @Override
@@ -245,6 +263,14 @@ public class FieldGuideCategoryScreen extends BookScreen {
         }
 
         goToPage(this.currentPage);
+
+        listLayoutCheckbox = Checkbox.builder(Component.translatable("gui.fieldguide.list_layout"), font)
+            .selected(listLayout)
+            .pos(searchX + SEARCH_WIDTH + 20, searchY + 2)
+            .onValueChange((c, value) -> setListLayout(value))
+            .build();
+
+        addRenderableWidget(listLayoutCheckbox);
     }
 
     private void onSearchChanged(String query) {
@@ -691,17 +717,23 @@ public class FieldGuideCategoryScreen extends BookScreen {
 
             boolean hovered = bounds.contains(mouseX, mouseY);
             if (hovered) {
-                GuiCompat.blit(guiGraphics, Constants.LIST_ENTRY_BACKGROUND_TEXTURE, bounds.x(), bounds.y(), 0, CELL_SIZE, CELL_SIZE, CELL_SIZE, CELL_SIZE, CELL_SIZE * 2);
+                GuiCompat.blit(guiGraphics, Constants.LIST_ENTRY_BACKGROUND_TEXTURE, bounds.x(), bounds.y(), 0, CELL_SIZE, bounds.width(), bounds.height(), CELL_SIZE, CELL_SIZE * 2);
             } else {
-                GuiCompat.blit(guiGraphics, Constants.LIST_ENTRY_BACKGROUND_TEXTURE, bounds.x(), bounds.y(), 0, 0, CELL_SIZE, CELL_SIZE, CELL_SIZE, CELL_SIZE * 2);
+                GuiCompat.blit(guiGraphics, Constants.LIST_ENTRY_BACKGROUND_TEXTURE, bounds.x(), bounds.y(), 0, 0, bounds.width(), bounds.height(), CELL_SIZE, CELL_SIZE * 2);
             }
 
-            renderEntryInGrid(guiGraphics, entry, bounds.x_center(), bounds.y_center(), true);
+            if (listLayout)
+                renderEntryInList(guiGraphics, entry, bounds.x(), bounds.y(), true, hovered);
+            else
+                renderEntryInGrid(guiGraphics, entry, bounds.x_center(), bounds.y_center(), true);
 
             if (ClientFieldGuideManager.isNew(entry)) {
                 renderNewLabel(guiGraphics, bounds);
             }
         }
+
+        if (listLayout)
+            return;
 
         // Tooltips
         for (int i = 0; i < ITEMS_PER_PAGE; i++) {
@@ -733,18 +765,24 @@ public class FieldGuideCategoryScreen extends BookScreen {
                 boolean hovered = bounds.contains(mouseX, mouseY);
 
                 if (hovered) {
-                    GuiCompat.blit(guiGraphics, Constants.LIST_ENTRY_BACKGROUND_TEXTURE, bounds.x(), bounds.y(), 0, CELL_SIZE, CELL_SIZE, CELL_SIZE, CELL_SIZE, CELL_SIZE * 2);
+                    GuiCompat.blit(guiGraphics, Constants.LIST_ENTRY_BACKGROUND_TEXTURE, bounds.x(), bounds.y(), 0, CELL_SIZE, bounds.width(), bounds.height(), CELL_SIZE, CELL_SIZE * 2);
                 } else {
-                    GuiCompat.blit(guiGraphics, Constants.LIST_ENTRY_BACKGROUND_TEXTURE, bounds.x(), bounds.y(), 0, 0, CELL_SIZE, CELL_SIZE, CELL_SIZE, CELL_SIZE * 2);
+                    GuiCompat.blit(guiGraphics, Constants.LIST_ENTRY_BACKGROUND_TEXTURE, bounds.x(), bounds.y(), 0, 0, bounds.width(), bounds.height(), CELL_SIZE, CELL_SIZE * 2);
                 }
 
-                renderEntryInGrid(guiGraphics, entry, bounds.x_center(), bounds.y_center(), unlocked);
+                if (listLayout)
+                    renderEntryInList(guiGraphics, entry, bounds.x(), bounds.y(), unlocked, hovered);
+                else
+                    renderEntryInGrid(guiGraphics, entry, bounds.x_center(), bounds.y_center(), unlocked);
 
                 if (ClientFieldGuideManager.isNew(entry)) {
                     renderNewLabel(guiGraphics, bounds);
                 }
             }
         }
+
+        if (listLayout)
+            return;
 
         for (int i = 0; i < ITEMS_PER_VIEW; i++) {
             int itemIndex = getItemIndexForSlot(i);
@@ -826,7 +864,12 @@ public class FieldGuideCategoryScreen extends BookScreen {
     private void renderNewLabel(GuiGraphics guiGraphics, Bounds bounds) {
         GuiCompat.push(guiGraphics);
         GuiCompat.translate(guiGraphics, 0, 0, 200);
-        GuiCompat.blit(guiGraphics, Constants.LIST_ENTRY_NEW_TEXTURE, bounds.x(), bounds.y(), 0, 0, CELL_SIZE, CELL_SIZE, CELL_SIZE, CELL_SIZE);
+
+        if (listLayout)
+            GuiCompat.blit(guiGraphics, Constants.LIST_ENTRY_NEW_TEXTURE, bounds.x() + LIST_ITEM_WIDTH - 9, bounds.y() + 2, CELL_SIZE - 9, 0, 9, 9, CELL_SIZE, CELL_SIZE);
+        else
+            GuiCompat.blit(guiGraphics, Constants.LIST_ENTRY_NEW_TEXTURE, bounds.x(), bounds.y(), 0, 0, CELL_SIZE, CELL_SIZE, CELL_SIZE, CELL_SIZE);
+
         GuiCompat.pop(guiGraphics);
     }
 
@@ -885,6 +928,13 @@ public class FieldGuideCategoryScreen extends BookScreen {
         int startX = pageBounds.left() + 6;
         int startY = pageBounds.top() + 24;
         int localIndex = i % ITEMS_PER_PAGE;
+
+        if (listLayout) {
+            int x = startX;
+            int y = startY + localIndex * LIST_ITEM_HEIGHT + (localIndex / GRID_COLS) * 2;
+            return new Bounds(x, y, LIST_ITEM_WIDTH, LIST_ITEM_HEIGHT);
+        }
+
         int col = localIndex % GRID_COLS;
         int row = localIndex / GRID_COLS;
         int x = startX + (col * (CELL_SIZE + GAP));
@@ -900,7 +950,7 @@ public class FieldGuideCategoryScreen extends BookScreen {
     private void renderEntryInGrid(GuiGraphics guiGraphics, Object entry, int x, int y, boolean unlocked) {
         Object coreEntry = EntryResolver.resolveCoreEntry(entry);
         boolean isCobblemon = FieldGuideCobblemonCompat.isCobblemonEntry(entry);
-        boolean isTutorial = entry instanceof GuideEntry ge && ge.isVirtual() && ge.virtualData() != null && "tutorial".equals(ge.virtualData().virtualType());
+        boolean isTutorial = entry instanceof GuideEntry ge && ge.isVirtual() && ge.virtualData() != null && List.of("tutorial", "structure").contains(ge.virtualData().virtualType());
 
         if (unlocked && Services.PLATFORM.isModLoaded("exposure") && ClientConfig.get().exposureShowPhotographsInGrid) {
             String selectedVariant = ProgressManager.getInstance().getSelectedVariant(entry);
@@ -933,5 +983,47 @@ public class FieldGuideCategoryScreen extends BookScreen {
         } else if (coreEntry instanceof Item item) {
             EntryRenderHelper.renderItem(guiGraphics, item, x, y, 20.0F, unlocked, false, 1.0F);
         }
+    }
+
+    private void renderEntryInList(GuiGraphics guiGraphics, Object entry, int x, int y, boolean unlocked, boolean hovered) {
+        String name;
+        int color;
+
+        if (unlocked)
+            name = ClientFieldGuideManager.getEntryName(entry).getString();
+        else
+            name = Component.translatable("fieldguide.undiscovered").getString();
+
+        if (hovered)
+            color = ClientConfig.get().getTextClickHintColorInt();
+        else if (unlocked)
+            color = ClientConfig.get().getTextColorInt();
+        else
+            color = ClientConfig.get().getTextMutedColorInt();
+
+        var length = name.length();
+
+        while (length != 0 && font.width(name.substring(0, length)) > LIST_ITEM_WIDTH - 4)
+            length--;
+
+        guiGraphics.drawString(font, name.substring(0, length), x + 2, y + 3, color, false);
+    }
+
+    private void setListLayout(boolean listLayout) {
+        if (this.listLayout == listLayout)
+            return;
+
+        this.listLayout = listLayout;
+
+        var category = getSelectedCategory();
+
+        if (category == null)
+            ClientConfig.get().uncategorizedWithListLayout = listLayout;
+        else if (listLayout)
+            ClientConfig.get().categoriesWithListLayout.add(category.getId().toString());
+        else
+            ClientConfig.get().categoriesWithListLayout.remove(category.getId().toString());
+
+        ClientConfig.save();
     }
 }

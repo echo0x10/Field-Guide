@@ -9,6 +9,8 @@ import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.util.HashSet;
+import java.util.Set;
 
 public class ClientConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
@@ -38,6 +40,7 @@ public class ClientConfig {
 
     public String textColor = "#8A5E3B";
     public String textTitleColor = "#704623";
+    public String textClickHintColor = "#C06020";
     public String textMutedColor = "#C7A875";
     public String textCursorColor = "#0xFF704623";
     public String pageNumberColor = "#C7A875";
@@ -59,6 +62,9 @@ public class ClientConfig {
 
     public boolean exposureAddPhotographButton = true;
     public boolean exposureShowPhotographsInGrid = true;
+
+    public boolean uncategorizedWithListLayout = true;
+    public Set<String> categoriesWithListLayout = new HashSet<>(Set.of("fieldguide:structures"));
 
     public static ClientConfig get() {
         if (INSTANCE == null) {
@@ -110,6 +116,14 @@ public class ClientConfig {
         return parseColor(textTitleColor, 0x704623);
         //?} else {
         /*return parseColor(textTitleColor, 0xFF704623);
+        *///?}
+    }
+
+    public int getTextClickHintColorInt() {
+        //? if <26.1 {
+        return parseColor(textClickHintColor, 0xC06020);
+        //?} else {
+        /*return parseColor(textClickHintColor, 0xFFC06020);
         *///?}
     }
 

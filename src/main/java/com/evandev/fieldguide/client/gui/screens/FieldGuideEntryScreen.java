@@ -789,7 +789,7 @@ public class FieldGuideEntryScreen extends BookScreen {
                 EntryRenderHelper.renderCobblemon(guiGraphics, ge, xPos, yPos, 112, 112, unlocked, true, 1.0f);
                 return;
             }
-            if (ge.isVirtual() && ge.virtualData() != null && ge.virtualData().virtualType().equals("tutorial")) {
+            if (ge.isVirtual() && ge.virtualData() != null && List.of("tutorial", "structure").contains(ge.virtualData().virtualType())) {
                 EntryRenderHelper.renderTutorial(guiGraphics, ge, xPos, yPos, 112, 112, unlocked, true, 1.0f);
                 return;
             }

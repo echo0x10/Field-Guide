@@ -7,6 +7,7 @@ import com.evandev.fieldguide.entry.EntryValidator;
 import com.evandev.fieldguide.platform.Services;
 import com.evandev.fieldguide.util.RegistryCompat;
 import net.minecraft.core.Holder;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -26,8 +27,19 @@ import java.util.function.Predicate;
 
 public class AutoPopulateRegistry {
     private static final Map<String, BiFunction<String, ResourceLocation, List<Object>>> STRATEGIES = new HashMap<>();
+    private static ThreadLocal<RegistryAccess> registryAccess = new ThreadLocal<>();
+
+    public static RegistryAccess registryAccess() {
+        return registryAccess.get();
+    }
 
     static {
+        register("structures", (params, categoryId) -> registryAccess().registryOrThrow(Registries.STRUCTURE).keySet().stream()
+                .map(AutoPopulateRegistry::structureEntry)
+                .sorted(Comparator.comparing(entry -> entry.id().getPath()))
+                .map(Object.class::cast)
+                .toList());
+
         register("mod_entities", (modId, categoryId) -> BuiltInRegistries.ENTITY_TYPE.stream()
                 .filter(t -> BuiltInRegistries.ENTITY_TYPE.getKey(t).getNamespace().equals(modId) && EntryValidator.isValidEntity(t, categoryId))
                 .sorted(Comparator.comparing(t -> BuiltInRegistries.ENTITY_TYPE.getKey(t).toString()))
@@ -144,6 +156,25 @@ public class AutoPopulateRegistry {
         });
     }
 
+    private static GuideEntry structureEntry(ResourceLocation id) {
+        return new GuideEntry(
+            id,
+            null,
+            Constants.STRUCTURE_ICON,
+            EntryKind.NORMAL,
+            true, // virtual
+            false,
+            null,
+            null,
+            null,
+            null,
+            new VirtualData("structure"),
+            EntryUnlockData.DEFAULT,
+            null,
+            null
+        );
+    }
+
     private static List<Object> getEntityStrategy(String strategy, ResourceLocation categoryId) {
         TagKey<EntityType<?>> bossesTag = TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "bosses"));
         return BuiltInRegistries.ENTITY_TYPE.stream().filter(type -> {
@@ -167,7 +198,12 @@ public class AutoPopulateRegistry {
         STRATEGIES.put(strategyName.toLowerCase(), strategy);
     }
 
-    public static List<Object> getEntries(String strategy, ResourceLocation categoryId) {
+    public static List<Object> getEntries(String strategy, ResourceLocation categoryId, RegistryAccess registryAccess) {
+        AutoPopulateRegistry.registryAccess.set(registryAccess);
+        return getEntries(strategy, categoryId);
+    }
+
+    private static List<Object> getEntries(String strategy, ResourceLocation categoryId) {
         String name = strategy;
         String params = "";
         if (strategy.contains(":")) {

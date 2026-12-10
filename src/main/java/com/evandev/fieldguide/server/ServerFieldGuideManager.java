@@ -19,6 +19,7 @@ import com.evandev.fieldguide.util.BiomeSpawns;
 import com.evandev.fieldguide.util.RegistryCompat;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.core.Registry;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -409,14 +410,14 @@ public class ServerFieldGuideManager extends SimplePreparableReloadListener<Serv
         }
     }
 
-    private void resolveAllCategories() {
+    private void resolveAllCategories(RegistryAccess registryAccess) {
         resolvedCategoryEntries.clear();
         canonicalIdCache.clear();
         hasEntryCache.clear();
         Set<String> allCompositeComponents = new HashSet<>();
 
         for (Category cat : categories.values()) {
-            List<Object> entries = EntryResolutionHelper.resolveCategoryEntries(cat, allEntries, composites, redirects);
+            List<Object> entries = EntryResolutionHelper.resolveCategoryEntries(cat, allEntries, composites, redirects, registryAccess);
             for (Object entry : entries) {
                 if (entry instanceof GuideEntry ge && ge.isComposite()) {
                     if (ge.childEntries() != null) {
@@ -442,7 +443,7 @@ public class ServerFieldGuideManager extends SimplePreparableReloadListener<Serv
                 if (autoDef != null && autoDef.isAutoPopulate() && autoDef.strategy() != null) {
                     EntryUnlockData autoUnlock = autoDef.unlockData();
                     if (autoUnlock != null && !EntryUnlockData.DEFAULT.equals(autoUnlock)) {
-                        for (Object obj : AutoPopulateRegistry.getEntries(autoDef.strategy(), cat.getId())) {
+                        for (Object obj : AutoPopulateRegistry.getEntries(autoDef.strategy(), cat.getId(), registryAccess)) {
                             ResourceLocation keyLoc = AutoPopulateRegistry.getEntryId(obj, true);
                             if (keyLoc != null && !this.entryUnlockDataMap.containsKey(keyLoc)) {
                                 this.entryUnlockDataMap.put(keyLoc, autoUnlock);
@@ -462,7 +463,7 @@ public class ServerFieldGuideManager extends SimplePreparableReloadListener<Serv
     }
 
     public void onServerStarted(MinecraftServer server) {
-        resolveAllCategories();
+        resolveAllCategories(server.registryAccess());
         StaticLootParser.clearCache();
         this.serverLootCache = LootTableHelper.generateLootMap(server.overworld());
         addCobblemonData();
@@ -477,7 +478,7 @@ public class ServerFieldGuideManager extends SimplePreparableReloadListener<Serv
             Services.NETWORK.sendToPlayer(new ExportContentPacket("reload_cache"), player);
         }
 
-        resolveAllCategories();
+        resolveAllCategories(server.registryAccess());
         StaticLootParser.clearCache();
         this.serverLootCache = LootTableHelper.generateLootMap(server.overworld());
         addCobblemonData();

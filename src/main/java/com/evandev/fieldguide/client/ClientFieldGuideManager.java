@@ -20,6 +20,7 @@ import com.evandev.fieldguide.entry.EntryResolver;
 import com.evandev.fieldguide.network.ProgressUpdatePacket;
 import com.evandev.fieldguide.variant.FieldGuideVariantManager;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -209,8 +210,8 @@ public class ClientFieldGuideManager implements ResourceManagerReloadListener {
         ClientCategoryManager.getInstance().setNeedsResolution(true);
     }
 
-    private void resolveAllEntries() {
-        ClientCategoryManager.getInstance().resolveAllEntries();
+    private void resolveAllEntries(RegistryAccess registryAccess) {
+        ClientCategoryManager.getInstance().resolveAllEntries(registryAccess);
     }
 
     public List<Object> getEntriesForCategory(Category category) {
@@ -246,7 +247,7 @@ public class ClientFieldGuideManager implements ResourceManagerReloadListener {
         IconCacheManager.tick();
 
         if (ClientCategoryManager.getInstance().isNeedsResolution() && minecraft.level != null) {
-            resolveAllEntries();
+            resolveAllEntries(minecraft.level.registryAccess());
             ClientCategoryManager.getInstance().setNeedsResolution(false);
         }
     }

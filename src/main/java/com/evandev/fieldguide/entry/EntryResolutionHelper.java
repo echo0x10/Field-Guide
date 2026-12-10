@@ -2,6 +2,7 @@ package com.evandev.fieldguide.entry;
 
 import com.evandev.fieldguide.api.*;
 import com.evandev.fieldguide.compat.cobblemon.FieldGuideCobblemonCompat;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
@@ -14,7 +15,7 @@ import java.util.*;
 
 public class EntryResolutionHelper {
 
-    public static List<Object> resolveCategoryEntries(Category category, Map<ResourceLocation, GuideEntry> allEntries, List<CompositeDefinition> globalComposites, Map<ResourceLocation, ResourceLocation> redirects) {
+    public static List<Object> resolveCategoryEntries(Category category, Map<ResourceLocation, GuideEntry> allEntries, List<CompositeDefinition> globalComposites, Map<ResourceLocation, ResourceLocation> redirects, RegistryAccess registryAccess) {
         Set<Object> foundEntries = new LinkedHashSet<>();
         Set<String> addedKeys = new HashSet<>();
         ResourceLocation categoryId = category.getId();
@@ -25,7 +26,7 @@ public class EntryResolutionHelper {
 
             if (entry.isAutoPopulate() && entry.strategy() != null) {
                 EntryUnlockData inheritUnlock = entry.unlockData();
-                for (Object obj : AutoPopulateRegistry.getEntries(entry.strategy(), categoryId)) {
+                for (Object obj : AutoPopulateRegistry.getEntries(entry.strategy(), categoryId, registryAccess)) {
                     if (obj instanceof GuideEntry ge) {
                         if (inheritUnlock != null && !EntryUnlockData.DEFAULT.equals(inheritUnlock) &&
                                 (ge.unlockData() == null || EntryUnlockData.DEFAULT.equals(ge.unlockData()))) {
